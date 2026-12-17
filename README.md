@@ -22,17 +22,17 @@ The repository is at the **skeleton stage**: only project description, engineeri
 | Code review prompt | Done — [docs/code-review-prompt.md](docs/code-review-prompt.md) |
 | Contribution guide | Done — [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Gate scripts | Done — `scripts/check-changeset.sh`, `scripts/api-diff.sh`, `scripts/pr-size-check.sh` |
-| CI workflow | Not in place — no file under `.github/workflows/` yet |
-| Static site | Site shell present under `site/`; GitHub Pages not enabled yet |
+| CI workflow | In place — [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml) runs the three gate scripts on pull requests |
+| Static site | Shell under `site/`, published to GitHub Pages by [.github/workflows/pages.yml](.github/workflows/pages.yml) |
 | 3D scene source code | Not migrated |
 | Build config / dependency manifest | Not established (no `package.json`) |
-| Branch protection | Not enabled |
+| Branch protection | Enabled on `main` — requires the `change policy gate` check and an up-to-date branch |
 
 ## Site
 
-`site/index.html` is a self-contained landing page (no external assets). GitHub Pages is **not enabled**
-for this repository yet, so there is no public URL at the moment. Once Pages is enabled with
-`site/` as the artifact directory, the page becomes reachable at the project Pages URL.
+`site/index.html` is a self-contained landing page (no external assets). GitHub Pages is enabled with
+`build_type: workflow`, and `.github/workflows/pages.yml` publishes `site/` on every push to `main`:
+**<https://wang-sunyang.github.io/jvct-new-campus-visualization/>**. The page states only what the repository actually contains — no 3D demo is implied.
 
 ## Tech direction
 
@@ -52,18 +52,20 @@ docs/code-review-prompt.md           # Full-project code review prompt
 .github/pull_request_template.md     # PR template
 scripts/check-changeset.sh           # Changeset presence check
 scripts/api-diff.sh                  # Public API surface check
+.github/workflows/change-policy.yml  # Gate workflow: runs the scripts below on pull requests
+.github/workflows/pages.yml          # Pages deployment workflow (artifact: site/)
 scripts/pr-size-check.sh             # PR size reminder (never blocks)
-site/index.html                      # Self-contained static landing page (not public yet)
+site/index.html                      # Self-contained static landing page (published via Pages)
 ```
 
 ## CI and branch protection status
 
-The gate described in the governance contract is not automated yet. Facts as of the current commit:
+The gate described in the governance contract is partially automated. Facts as of the current commit:
 
-- the three scripts in `scripts/` exist and are executable, but **no workflow calls them**; there is no `.github/workflows/` directory in this repository;
-- no `package.json`, dependency manifest or lockfile exists, so lint / typecheck / test / build do not run anywhere;
+- `.github/workflows/change-policy.yml` runs on `pull_request` and on manual dispatch; its single job is named `change policy gate` and calls the three scripts in `scripts/`;
+- no `package.json`, dependency manifest or lockfile exists, so the workflow **skips** lint / typecheck / test / build steps and prints an explicit notice instead of pretending they passed;
 - the `changeset` CLI is **not** installed; `check-changeset.sh` implements a lightweight check with the same intent and documents its own limitation in the script header;
-- branch protection is **not** enabled; nothing blocks merges today.
+- `main` is protected: the `change policy gate` check must pass, the branch must be up to date, force pushes and branch deletion are blocked, and administrators may bypass (`enforce_admins: false`).
 
 Running the checks locally (git required):
 
@@ -105,15 +107,15 @@ Personal study and research project. Scene names, layout and visuals are technic
 | Code Review Prompt | 已落地，见 [docs/code-review-prompt.md](docs/code-review-prompt.md) |
 | 贡献指南 | 已落地，见 [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 门禁脚本 | 已落地，见 `scripts/check-changeset.sh`、`scripts/api-diff.sh`、`scripts/pr-size-check.sh` |
-| CI 工作流 | 未落地（`.github/workflows/` 下无文件） |
-| 静态站点 | `site/` 下有站点外壳；GitHub Pages 尚未启用 |
+| CI 工作流 | 已落地，见 [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml)，在 PR 上运行三个门禁脚本 |
+| 静态站点 | `site/` 下有站点外壳，由 [.github/workflows/pages.yml](.github/workflows/pages.yml) 发布到 GitHub Pages |
 | 3D 场景源码 | 未迁入 |
 | 构建配置 / 依赖清单 | 未建立（无 `package.json`） |
-| 分支保护 | 未启用 |
+| 分支保护 | `main` 已启用，要求 `change policy gate` 检查通过且分支为最新 |
 
 ### 站点
 
-`site/index.html` 是自包含的落地页（无外部资源）。本仓库**尚未启用** GitHub Pages，因此目前没有可访问地址；启用 Pages 并以 `site/` 为产物目录后，页面才会在该项目的 Pages 地址上线。
+`site/index.html` 是自包含的落地页（无外部资源）。GitHub Pages 已以 `build_type: workflow` 启用，`.github/workflows/pages.yml` 在每次推送到 `main` 时发布 `site/`：**<https://wang-sunyang.github.io/jvct-new-campus-visualization/>**。页面只陈述仓库真实包含的内容，不含 3D 演示。
 
 ### 技术方向
 
@@ -125,12 +127,12 @@ Personal study and research project. Scene names, layout and visuals are technic
 
 ### CI 与分支保护现状
 
-治理契约描述的门禁尚未自动化。截至当前提交的事实：
+治理契约描述的门禁部分自动化。截至当前提交的事实：
 
-- `scripts/` 下三个脚本存在且可执行，但**没有任何工作流调用它们**，本仓库不存在 `.github/workflows/` 目录；
-- 仓库无 `package.json`、依赖清单与锁文件，lint / typecheck / test / build 在任何地方都不会运行；
+- `.github/workflows/change-policy.yml` 在 `pull_request` 与手动触发时运行，唯一 job 名为 `change policy gate`，调用 `scripts/` 下三个脚本；
+- 仓库无 `package.json`、依赖清单与锁文件，因此工作流**跳过** lint / typecheck / test / build 步骤并显式输出 notice，不伪装成通过；
 - `changeset` CLI **未安装**，`check-changeset.sh` 按相同意图实现轻量检查，并在脚本头部注明自身局限；
-- 分支保护**未启用**，当前没有任何机制阻断合并。
+- `main` 已启用分支保护：要求 `change policy gate` 通过、要求分支为最新、禁止强推与删除分支，管理员可绕过（`enforce_admins: false`）。
 
 本地运行检查（需 git）：
 

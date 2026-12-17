@@ -57,8 +57,9 @@ thresholds or version numbers inside a feature PR.
 
 ## Current gate status
 
-No workflow file exists yet, so nothing runs automatically. The checks are implemented as the
-three scripts in `scripts/` and can be run locally against a base ref:
+`.github/workflows/change-policy.yml` runs the checks automatically on every pull request; its job
+is named `change policy gate` and it is a required check on `main`. The same checks are implemented
+as the three scripts in `scripts/` and can be run locally against a base ref:
 
 ```bash
 bash scripts/check-changeset.sh origin/main
@@ -66,7 +67,9 @@ bash scripts/api-diff.sh origin/main
 bash scripts/pr-size-check.sh origin/main
 ```
 
-Branch protection is not enabled either. Do not treat a clean manual run as a full gate.
+`main` is protected: the `change policy gate` check must pass and the branch must be up to date.
+Without a `package.json` the workflow skips lint / typecheck / test / build and says so explicitly,
+so a green run does not mean those steps executed. Do not treat a clean manual run as a full gate.
 
 ## Reporting issues
 
