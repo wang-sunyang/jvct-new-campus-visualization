@@ -21,17 +21,18 @@ The repository is at the **skeleton stage**: only project description, engineeri
 | PR template | Done — [.github/pull_request_template.md](.github/pull_request_template.md) |
 | Code review prompt | Done — [docs/code-review-prompt.md](docs/code-review-prompt.md) |
 | Contribution guide | Done — [CONTRIBUTING.md](CONTRIBUTING.md) |
-| CI gate skeleton | Done — [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml) (steps that need a toolchain are skipped, not faked) |
-| Static site / GitHub Pages | Site shell only, the 3D demo is not hosted yet |
+| Gate scripts | Done — `scripts/check-changeset.sh`, `scripts/api-diff.sh`, `scripts/pr-size-check.sh` |
+| CI workflow | Not in place — no file under `.github/workflows/` yet |
+| Static site | Site shell present under `site/`; GitHub Pages not enabled yet |
 | 3D scene source code | Not migrated |
 | Build config / dependency manifest | Not established (no `package.json`) |
-| Branch protection | Enabled without required status checks (see below) |
+| Branch protection | Not enabled |
 
-## Live site
+## Site
 
-GitHub Pages: https://wang-sunyang.github.io/jvct-new-campus-visualization/
-
-The site currently serves a project landing page. The 3D walkthrough itself is not published there yet.
+`site/index.html` is a self-contained landing page (no external assets). GitHub Pages is **not enabled**
+for this repository yet, so there is no public URL at the moment. Once Pages is enabled with
+`site/` as the artifact directory, the page becomes reachable at the project Pages URL.
 
 ## Tech direction
 
@@ -49,22 +50,28 @@ CONTRIBUTING.md                      # How to contribute, entry point to the gov
 docs/engineering/change-policy.md    # Change governance contract
 docs/code-review-prompt.md           # Full-project code review prompt
 .github/pull_request_template.md     # PR template
-.github/workflows/change-policy.yml  # Change policy gate (skeleton)
-.github/workflows/pages.yml          # GitHub Pages deployment
 scripts/check-changeset.sh           # Changeset presence check
 scripts/api-diff.sh                  # Public API surface check
 scripts/pr-size-check.sh             # PR size reminder (never blocks)
-site/index.html                      # Static landing page published to Pages
+site/index.html                      # Self-contained static landing page (not public yet)
 ```
 
 ## CI and branch protection status
 
-The gate described in the governance contract is not fully implemented. Facts as of the current commit:
+The gate described in the governance contract is not automated yet. Facts as of the current commit:
 
-- `change-policy.yml` runs only what the repository can actually execute: the three scripts above, plus toolchain steps that are **skipped with an explicit log line** when `package.json` is absent;
-- no `package.json`, no dependency manifest, no lockfile exists yet, therefore lint/typecheck/test/build do **not** run;
-- the `changeset` CLI is **not** installed; `scripts/check-changeset.sh` implements a lightweight check with the same intent and documents its own limitation;
-- branch protection is enabled (no force push, no branch deletion) but **without required status checks**, so CI does not block merges yet.
+- the three scripts in `scripts/` exist and are executable, but **no workflow calls them**; there is no `.github/workflows/` directory in this repository;
+- no `package.json`, dependency manifest or lockfile exists, so lint / typecheck / test / build do not run anywhere;
+- the `changeset` CLI is **not** installed; `check-changeset.sh` implements a lightweight check with the same intent and documents its own limitation in the script header;
+- branch protection is **not** enabled; nothing blocks merges today.
+
+Running the checks locally (git required):
+
+```bash
+bash scripts/check-changeset.sh origin/main
+bash scripts/api-diff.sh origin/main
+bash scripts/pr-size-check.sh origin/main
+```
 
 ## Contributing
 
@@ -97,17 +104,16 @@ Personal study and research project. Scene names, layout and visuals are technic
 | PR 模板 | 已落地，见 [.github/pull_request_template.md](.github/pull_request_template.md) |
 | Code Review Prompt | 已落地，见 [docs/code-review-prompt.md](docs/code-review-prompt.md) |
 | 贡献指南 | 已落地，见 [CONTRIBUTING.md](CONTRIBUTING.md) |
-| CI 门禁骨架 | 已落地，见 [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml)（需要工具链的步骤显式跳过，不伪造结果） |
-| 静态站点 / GitHub Pages | 仅有站点外壳，3D 演示尚未托管 |
+| 门禁脚本 | 已落地，见 `scripts/check-changeset.sh`、`scripts/api-diff.sh`、`scripts/pr-size-check.sh` |
+| CI 工作流 | 未落地（`.github/workflows/` 下无文件） |
+| 静态站点 | `site/` 下有站点外壳；GitHub Pages 尚未启用 |
 | 3D 场景源码 | 未迁入 |
 | 构建配置 / 依赖清单 | 未建立（无 `package.json`） |
-| 分支保护 | 已启用，但不要求状态检查（见下） |
+| 分支保护 | 未启用 |
 
-### 访问地址
+### 站点
 
-GitHub Pages：https://wang-sunyang.github.io/jvct-new-campus-visualization/
-
-当前只提供项目落地页，3D 漫游本身尚未发布到该地址。
+`site/index.html` 是自包含的落地页（无外部资源）。本仓库**尚未启用** GitHub Pages，因此目前没有可访问地址；启用 Pages 并以 `site/` 为产物目录后，页面才会在该项目的 Pages 地址上线。
 
 ### 技术方向
 
@@ -119,12 +125,20 @@ GitHub Pages：https://wang-sunyang.github.io/jvct-new-campus-visualization/
 
 ### CI 与分支保护现状
 
-治理契约描述的门禁尚未完全实现。截至当前提交的事实：
+治理契约描述的门禁尚未自动化。截至当前提交的事实：
 
-- `change-policy.yml` 只运行仓库当前真正能执行的检查：上述三个脚本，以及在缺少 `package.json` 时**显式记录跳过后跳过**的工具链步骤；
-- 仓库尚无 `package.json`、依赖清单与锁文件，因此 lint/typecheck/test/build **不会运行**；
-- `changeset` CLI **未安装**，`scripts/check-changeset.sh` 按相同意图实现了轻量检查，并在脚本内注明自身局限；
-- 分支保护已启用（禁止强推、禁止删除分支），但**未设置必需状态检查**，CI 目前不阻断合并。
+- `scripts/` 下三个脚本存在且可执行，但**没有任何工作流调用它们**，本仓库不存在 `.github/workflows/` 目录；
+- 仓库无 `package.json`、依赖清单与锁文件，lint / typecheck / test / build 在任何地方都不会运行；
+- `changeset` CLI **未安装**，`check-changeset.sh` 按相同意图实现轻量检查，并在脚本头部注明自身局限；
+- 分支保护**未启用**，当前没有任何机制阻断合并。
+
+本地运行检查（需 git）：
+
+```bash
+bash scripts/check-changeset.sh origin/main
+bash scripts/api-diff.sh origin/main
+bash scripts/pr-size-check.sh origin/main
+```
 
 ### 参与与变更
 

@@ -57,10 +57,16 @@ thresholds or version numbers inside a feature PR.
 
 ## Current gate status
 
-`change-policy.yml` runs the three scripts in `scripts/`, and skips toolchain steps that cannot
-run because no `package.json` exists, logging the skip explicitly. Branch protection exists but
-does not require status checks yet, so CI does not block merges at the moment. Do not treat a
-green run as a full gate.
+No workflow file exists yet, so nothing runs automatically. The checks are implemented as the
+three scripts in `scripts/` and can be run locally against a base ref:
+
+```bash
+bash scripts/check-changeset.sh origin/main
+bash scripts/api-diff.sh origin/main
+bash scripts/pr-size-check.sh origin/main
+```
+
+Branch protection is not enabled either. Do not treat a clean manual run as a full gate.
 
 ## Reporting issues
 
