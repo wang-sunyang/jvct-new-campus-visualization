@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JVCT New Campus Visualization — First-Person 3D Campus Walkthrough</title>
+<meta name="description" content="First-person 3D walkthrough and front-end visualization reconstruction of the new campus of Jingzhou Vocational College of Technology. Unofficial project.">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --bg:#080b12; --bg2:#0e1420; --line:rgba(140,170,220,.18);
+    --fg:#e8eef9; --dim:#93a3bd; --accent:#59d3c8; --accent2:#7aa2ff;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 78% -8%, rgba(122,162,255,.16), transparent 62%),
+      radial-gradient(900px 520px at 12% 8%, rgba(89,211,200,.12), transparent 60%),
+      linear-gradient(180deg,#080b12 0%,#0b1018 46%,#080b12 100%);
+    color:var(--fg);
+    font:16px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100dvh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:clamp(28px,6vw,72px) clamp(20px,5vw,32px) 64px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);border:1px solid rgba(89,211,200,.34);
+    background:rgba(89,211,200,.07);padding:8px 12px;border-radius:999px;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  h1{
+    font-size:clamp(28px,6.2vw,50px);line-height:1.16;letter-spacing:-.02em;
+    margin:20px 0 12px;font-weight:800;
+  }
+  h1 .thin{display:block;color:var(--dim);font-weight:500;font-size:.52em;letter-spacing:0;margin-top:10px}
+  .lead{color:#c3cee0;font-size:clamp(15px,2.3vw,17.5px);margin:0 0 26px;max-width:74ch}
+  .lead code{font-family:var(--mono);font-size:.92em;background:rgba(140,170,220,.12);padding:1px 6px;border-radius:5px}
+  nav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 34px}
+  nav a{
+    text-decoration:none;color:var(--fg);font-size:14px;font-weight:600;
+    border:1px solid var(--line);background:rgba(140,170,220,.06);
+    padding:10px 16px;border-radius:10px;transition:.18s;
+  }
+  nav a:hover{border-color:rgba(122,162,255,.6);background:rgba(122,162,255,.12);transform:translateY(-1px)}
+  nav a.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#04121a;border-color:transparent}
+  h2{font-size:13px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:38px 0 14px;font-weight:700}
+  .card{
+    border:1px solid var(--line);border-radius:16px;padding:22px 24px;
+    background:linear-gradient(180deg,rgba(20,28,42,.78),rgba(11,16,24,.72));
+  }
+  .card.zh{margin-top:14px;border-color:rgba(122,162,255,.22)}
+  .card p{margin:0 0 10px}
+  .card p:last-child{margin-bottom:0}
+  .card .zhlabel{font:700 11px/1 var(--mono);letter-spacing:.16em;color:var(--accent2);text-transform:uppercase;display:block;margin-bottom:12px}
+  ul.plain{list-style:none;margin:0;padding:0}
+  ul.plain li{position:relative;padding:9px 0 9px 22px;border-bottom:1px dashed rgba(140,170,220,.14);color:#c8d3e4;font-size:15px}
+  ul.plain li:last-child{border-bottom:0}
+  ul.plain li::before{content:"";position:absolute;left:2px;top:19px;width:7px;height:7px;border-radius:2px;background:var(--accent);opacity:.85;transform:rotate(45deg)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .tile{border:1px solid var(--line);border-radius:13px;padding:16px 17px;background:rgba(140,170,220,.045)}
+  .tile b{display:block;font-size:14px;margin-bottom:5px}
+  .tile span{font-size:13px;color:var(--dim);line-height:1.6}
+  .tile.now{border-color:rgba(89,211,200,.4)}
+  .tile.now b{color:var(--accent)}
+  .tile.todo b{color:#f0b46a}
+  .note{font-size:13.5px;color:var(--dim);border-left:2px solid rgba(122,162,255,.55);padding:2px 0 2px 14px;margin:18px 0 0}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+  footer a{color:#b8c8e2;text-decoration:none;border-bottom:1px solid rgba(184,200,226,.32)}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:560px){
+    .wrap{padding-top:34px}
+    .card{padding:18px 18px}
+    nav a{flex:1 1 auto;text-align:center;padding:11px 12px}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="kicker"><span class="dot"></span>Unofficial project · Work in progress</span>
+
+  <h1>
+    JVCT New Campus Visualization
+    <span class="thin">First-person 3D campus walkthrough</span>
+  </h1>
+
+  <p class="lead">
+    A front-end visualization reconstruction of the new campus of Jingzhou Vocational College of Technology,
+    built with native browser <code>WebGL</code> / <code>three.js</code> instead of panorama stitching or a WebView wrapper.
+    The target is a first-person walking experience of the real campus layout that keeps a usable framerate on mobile devices.
+  </p>
+
+  <nav>
+    <a class="primary" href="https://github.com/wang-sunyang/jvct-new-campus-visualization">Repository</a>
+    <a href="https://github.com/wang-sunyang/jvct-new-campus-visualization/blob/main/docs/engineering/change-policy.md">Change policy</a>
+    <a href="https://github.com/wang-sunyang/jvct-new-campus-visualization/blob/main/CONTRIBUTING.md">Contributing</a>
+  </nav>
+
+  <h2>Current status</h2>
+  <div class="grid">
+    <div class="tile now"><b>Governance &amp; CI skeleton</b><span>Change governance contract, PR template, review prompt, gate scripts, Pages pipeline.</span></div>
+    <div class="tile todo"><b>3D scene source</b><span>Not migrated into the repository yet. No demo build is published here.</span></div>
+    <div class="tile todo"><b>Build toolchain</b><span>No dependency manifest or lockfile yet, so lint / typecheck / test / build do not run.</span></div>
+  </div>
+  <p class="note">
+    This page is a static shell. It contains no 3D scene and no simulated feature claims — every item above reflects what the repository actually contains.
+  </p>
+
+  <h2>Design intent</h2>
+  <ul class="plain">
+    <li>Native WebGL / three.js rendering with a first-person camera, not a panorama player.</li>
+    <li>Campus layout derived from real building positions and orientations, not a fictional map.</li>
+    <li>Mobile first: touch look-around, walking mode, adjustable quality tiers.</li>
+    <li>Single-page front-end deliverable that can be opened directly in a browser.</li>
+  </ul>
+
+  <h2>中文说明</h2>
+  <div class="card zh">
+    <span class="zhlabel">简体中文</span>
+    <p>本项目对荆州理工职业学院新校区做第一视角 3D 漫游与前端可视化还原，方向为浏览器端原生 WebGL / three.js 实现，而非全景截图拼接或 WebView 套壳。目标是在移动端可用的帧率下呈现校园真实空间关系与步行体验。</p>
+    <p>仓库目前处于骨架阶段：治理文档、CI 骨架与静态站点外壳已落地，<strong>3D 场景源码尚未迁入</strong>，因此本页面不含 3D 演示，也不发布未经实现的特性说明。</p>
+    <p>设计取向：真实楼栋方位驱动布局、第一视角步行漫游、触摸可操作、可切换画质档位、单页前端交付。</p>
+    <p>本项目为非官方项目，与荆州理工职业学院官方无关；场景名称与视觉呈现仅作技术演示，可能与实际校区存在差异。</p>
+  </div>
+
+  <footer>
+    <span>Jingzhou Vocational College of Technology · new campus · unofficial</span>
+    <a href="https://github.com/wang-sunyang/jvct-new-campus-visualization">github.com/wang-sunyang</a>
+  </footer>
+</main>
+</body>
+</html>
