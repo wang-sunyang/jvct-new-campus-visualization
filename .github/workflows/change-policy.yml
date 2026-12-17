@@ -1,0 +1,63 @@
+name: change-policy
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: change-policy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: change policy gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve base ref
+        id: base
+        run: |
+          BASE="${{ github.base_ref }}"
+          if [ -z "$BASE" ]; then BASE="main"; fi
+          echo "ref=$BASE" >> "$GITHUB_OUTPUT"
+          git fetch origin "$BASE" --depth=1 || true
+          echo "resolved base: origin/$BASE"
+
+      - name: Changeset check
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: bash scripts/check-changeset.sh "origin/${{ steps.base.outputs.ref }}"
+
+      - name: Public API diff
+        run: bash scripts/api-diff.sh "origin/${{ steps.base.outputs.ref }}"
+
+      - name: PR size reminder (never blocks)
+        if: always()
+        run: bash scripts/pr-size-check.sh "origin/${{ steps.base.outputs.ref }}"
+
+      - name: Toolchain checks
+        run: |
+          if [ ! -f package.json ]; then
+            echo "::notice title=Toolchain checks skipped::No package.json exists, so lint / typecheck / test / build were NOT executed. This is a reported gap, not a pass (see README, section 'CI and branch protection status')."
+            exit 0
+          fi
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo "::notice title=npm ci skipped::package.json exists but no package-lock.json; install step skipped."
+            npm install --no-audit --no-fund
+          fi
+          npm run lint --if-present
+          npm run typecheck --if-present
+          npm test --if-present
+          npm run build --if-present
