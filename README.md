@@ -22,10 +22,10 @@ The repository is at the **skeleton stage**: only project description, engineeri
 | Code review prompt | Done — [docs/code-review-prompt.md](docs/code-review-prompt.md) |
 | Contribution guide | Done — [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Gate scripts | Done — `scripts/check-changeset.sh`, `scripts/api-diff.sh`, `scripts/pr-size-check.sh` |
-| CI workflow | In place — [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml) runs the three gate scripts on pull requests |
+| CI workflow | In place — [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml) runs lint, typecheck, test, build and the three gate scripts on every pull request and on every push to `main` |
 | Static site | Shell under `site/`, published to GitHub Pages by [.github/workflows/pages.yml](.github/workflows/pages.yml) |
 | 3D scene source code | Not migrated |
-| Build config / dependency manifest | Not established (no `package.json`) |
+| Build config / dependency manifest | Done — `package.json` (lint / typecheck / test / build), `tsconfig.json`, `eslint.config.js`, `scripts/build.mjs` |
 | Branch protection | Enabled on `main` — requires the `change policy gate` check and an up-to-date branch |
 
 ## Site
@@ -45,6 +45,17 @@ These are project directions, not shipped features.
 ## Repository layout
 
 ```text
+package.json                         # Scripts: lint / typecheck / test / build / verify
+package-lock.json                    # Locked dependency tree (npm ci in CI)
+tsconfig.json                        # Strict TypeScript config for src/
+tsconfig.test.json                   # Emits the test build into .build/
+eslint.config.js                     # ESLint flat config (src/**/*.ts)
+src/index.ts                         # Public module entry
+src/quality.ts                       # Device tier detection + render budget math
+src/camera.ts                        # Camera / gesture math shared by walk and orbit modes
+src/quality.test.ts                  # Unit tests for the budget math
+src/camera.test.ts                   # Unit tests for the camera math
+scripts/build.mjs                    # esbuild bundle + static-shell self-containment check
 README.md                            # Project description (English first, Chinese below)
 CONTRIBUTING.md                      # How to contribute, entry point to the governance contract
 docs/engineering/change-policy.md    # Change governance contract
@@ -60,20 +71,23 @@ site/index.html                      # Self-contained static landing page (publi
 
 ## CI and branch protection status
 
-The gate described in the governance contract is partially automated. Facts as of the current commit:
+Facts as of the current commit:
 
-- `.github/workflows/change-policy.yml` runs on `pull_request` and on manual dispatch; its single job is named `change policy gate` and calls the three scripts in `scripts/`;
-- no `package.json`, dependency manifest or lockfile exists, so the workflow **skips** lint / typecheck / test / build steps and prints an explicit notice instead of pretending they passed;
+- `.github/workflows/change-policy.yml` runs on `pull_request`, on every push to `main` and on manual dispatch; its single job is named `change policy gate`;
+- lint, typecheck, test and build **actually run** in that job (`npm ci` → `npm run lint` → `npm run typecheck` → `npm test` → `npm run build`), followed by the three gate scripts. Nothing is skipped and no step is allowed to pass silently;
 - the `changeset` CLI is **not** installed; `check-changeset.sh` implements a lightweight check with the same intent and documents its own limitation in the script header;
 - `main` is protected: the `change policy gate` check must pass, the branch must be up to date, force pushes and branch deletion are blocked, and administrators may bypass (`enforce_admins: false`).
 
-Running the checks locally (git required):
+Running the checks locally (Node 22+; git only for the three shell scripts):
 
 ```bash
+npm run verify                    # lint + typecheck + test + build
 bash scripts/check-changeset.sh origin/main
 bash scripts/api-diff.sh origin/main
 bash scripts/pr-size-check.sh origin/main
 ```
+
+`npm test` runs the Node test runner over `.build/*.test.js`; the tests cover the device-tier detection, the render budget resolution and the camera/gesture math that the 3D client will reuse.
 
 ## Contributing
 
@@ -107,10 +121,10 @@ Personal study and research project. Scene names, layout and visuals are technic
 | Code Review Prompt | 已落地，见 [docs/code-review-prompt.md](docs/code-review-prompt.md) |
 | 贡献指南 | 已落地，见 [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 门禁脚本 | 已落地，见 `scripts/check-changeset.sh`、`scripts/api-diff.sh`、`scripts/pr-size-check.sh` |
-| CI 工作流 | 已落地，见 [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml)，在 PR 上运行三个门禁脚本 |
+| CI 工作流 | 已落地，见 [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml)，在 PR 与推送到 `main` 时运行 lint / typecheck / test / build 与三个门禁脚本 |
 | 静态站点 | `site/` 下有站点外壳，由 [.github/workflows/pages.yml](.github/workflows/pages.yml) 发布到 GitHub Pages |
 | 3D 场景源码 | 未迁入 |
-| 构建配置 / 依赖清单 | 未建立（无 `package.json`） |
+| 构建配置 / 依赖清单 | 已落地：`package.json`（lint / typecheck / test / build）、`tsconfig.json`、`eslint.config.js`、`scripts/build.mjs` |
 | 分支保护 | `main` 已启用，要求 `change policy gate` 检查通过且分支为最新 |
 
 ### 站点
@@ -129,14 +143,15 @@ Personal study and research project. Scene names, layout and visuals are technic
 
 治理契约描述的门禁部分自动化。截至当前提交的事实：
 
-- `.github/workflows/change-policy.yml` 在 `pull_request` 与手动触发时运行，唯一 job 名为 `change policy gate`，调用 `scripts/` 下三个脚本；
-- 仓库无 `package.json`、依赖清单与锁文件，因此工作流**跳过** lint / typecheck / test / build 步骤并显式输出 notice，不伪装成通过；
+- `.github/workflows/change-policy.yml` 在 `pull_request`、推送到 `main` 与手动触发时运行，唯一 job 名为 `change policy gate`；
+- lint / typecheck / test / build **真实执行**（`npm ci` → `npm run lint` → `npm run typecheck` → `npm test` → `npm run build`），随后运行三个门禁脚本；没有任何步骤被静默跳过；
 - `changeset` CLI **未安装**，`check-changeset.sh` 按相同意图实现轻量检查，并在脚本头部注明自身局限；
 - `main` 已启用分支保护：要求 `change policy gate` 通过、要求分支为最新、禁止强推与删除分支，管理员可绕过（`enforce_admins: false`）。
 
 本地运行检查（需 git）：
 
 ```bash
+npm run verify                    # lint + typecheck + test + build
 bash scripts/check-changeset.sh origin/main
 bash scripts/api-diff.sh origin/main
 bash scripts/pr-size-check.sh origin/main

@@ -3,6 +3,8 @@ name: change-policy
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +34,29 @@ jobs:
           git fetch origin "$BASE" --depth=1 || true
           echo "resolved base: origin/$BASE"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
       - name: Changeset check
+        if: github.event_name == 'pull_request'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
@@ -44,20 +68,3 @@ jobs:
       - name: PR size reminder (never blocks)
         if: always()
         run: bash scripts/pr-size-check.sh "origin/${{ steps.base.outputs.ref }}"
-
-      - name: Toolchain checks
-        run: |
-          if [ ! -f package.json ]; then
-            echo "::notice title=Toolchain checks skipped::No package.json exists, so lint / typecheck / test / build were NOT executed. This is a reported gap, not a pass (see README, section 'CI and branch protection status')."
-            exit 0
-          fi
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            echo "::notice title=npm ci skipped::package.json exists but no package-lock.json; install step skipped."
-            npm install --no-audit --no-fund
-          fi
-          npm run lint --if-present
-          npm run typecheck --if-present
-          npm test --if-present
-          npm run build --if-present

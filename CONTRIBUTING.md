@@ -62,14 +62,20 @@ is named `change policy gate` and it is a required check on `main`. The same che
 as the three scripts in `scripts/` and can be run locally against a base ref:
 
 ```bash
+npm ci
+npm run verify                    # lint + typecheck + test + build
 bash scripts/check-changeset.sh origin/main
 bash scripts/api-diff.sh origin/main
 bash scripts/pr-size-check.sh origin/main
 ```
 
 `main` is protected: the `change policy gate` check must pass and the branch must be up to date.
-Without a `package.json` the workflow skips lint / typecheck / test / build and says so explicitly,
-so a green run does not mean those steps executed. Do not treat a clean manual run as a full gate.
+The workflow installs dependencies with `npm ci` and then runs lint, typecheck, test and build for
+real — no step is optional and none of them may be skipped silently. A red run means one of those
+four steps actually failed.
+
+`npm test` uses the Node test runner over `.build/*.test.js`. New logic in `src/` is expected to
+come with tests in the same directory.
 
 ## Reporting issues
 
