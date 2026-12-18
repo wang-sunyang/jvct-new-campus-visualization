@@ -4,6 +4,9 @@ JVCT New Campus Visualization — First-Person 3D Campus Walkthrough
 
 **English** · [简体中文](#简体中文)
 
+**Live site:** <https://wang-sunyang.github.io/jvct-new-campus-visualization/>  
+**Development preview (v14, work in progress):** <https://wang-sunyang.github.io/jvct-new-campus-visualization/dev/>
+
 ## Overview
 
 This project aims at a first-person 3D walkthrough and front-end visualization reconstruction of the new campus of Jingzhou Vocational College of Technology, built with native browser WebGL / three.js rather than panorama stitching or a WebView wrapper. The goal is to present the spatial layout of the campus and a walking experience at a framerate that stays usable on mobile devices.
@@ -12,7 +15,7 @@ This is an unofficial project and is not affiliated with or endorsed by Jingzhou
 
 ## Status
 
-The repository is at the **skeleton stage**: only project description, engineering governance files, CI skeleton and the static site shell are present. The 3D scene source code has **not** been migrated into this repository yet. Do not read this repository as a finished product.
+The repository is at the **governance-and-toolchain stage**: project description, engineering governance files, a CI gate that really runs lint / typecheck / test / build, and a Pages site are in place. The 3D scene itself is **still under construction**: the current build (v14) is a single self-contained HTML file published only as a development preview under `site/dev/`. Treat it as work in progress, not as a finished product.
 
 | Item | Status |
 | --- | --- |
@@ -23,8 +26,8 @@ The repository is at the **skeleton stage**: only project description, engineeri
 | Contribution guide | Done — [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Gate scripts | Done — `scripts/check-changeset.sh`, `scripts/api-diff.sh`, `scripts/pr-size-check.sh` |
 | CI workflow | In place — [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml) runs lint, typecheck, test, build and the three gate scripts on every pull request and on every push to `main` |
-| Static site | Shell under `site/`, published to GitHub Pages by [.github/workflows/pages.yml](.github/workflows/pages.yml) |
-| 3D scene source code | Not migrated |
+| Static site | Shell under `site/`, published to GitHub Pages by [.github/workflows/pages.yml](.github/workflows/pages.yml) — <https://wang-sunyang.github.io/jvct-new-campus-visualization/> |
+| 3D scene source code | In progress — v14 single-file build published as a development preview at <https://wang-sunyang.github.io/jvct-new-campus-visualization/dev/> (`site/dev/index.html`) |
 | Build config / dependency manifest | Done — `package.json` (lint / typecheck / test / build), `tsconfig.json`, `eslint.config.js`, `scripts/build.mjs` |
 | Branch protection | Enabled on `main` — requires the `change policy gate` check and an up-to-date branch |
 
@@ -32,7 +35,10 @@ The repository is at the **skeleton stage**: only project description, engineeri
 
 `site/index.html` is a self-contained landing page (no external assets). GitHub Pages is enabled with
 `build_type: workflow`, and `.github/workflows/pages.yml` publishes `site/` on every push to `main`:
-**<https://wang-sunyang.github.io/jvct-new-campus-visualization/>**. The page states only what the repository actually contains — no 3D demo is implied.
+**<https://wang-sunyang.github.io/jvct-new-campus-visualization/>**. The landing page is a static shell and states only what the repository actually contains.
+
+The 3D scene is published separately as a **development preview** (work in progress, no stability promise):
+**<https://wang-sunyang.github.io/jvct-new-campus-visualization/dev/>** (`site/dev/index.html`, a single self-contained HTML file built from the v13/v14 line — TAA temporal anti-aliasing plus a densified facade geometry layer). The preview path is overwritten whenever a new development build is pushed, so expect it to change without notice.
 
 ## Tech direction
 
@@ -67,6 +73,7 @@ scripts/api-diff.sh                  # Public API surface check
 .github/workflows/pages.yml          # Pages deployment workflow (artifact: site/)
 scripts/pr-size-check.sh             # PR size reminder (never blocks)
 site/index.html                      # Self-contained static landing page (published via Pages)
+site/dev/index.html                  # Development preview build of the 3D scene (work in progress)
 ```
 
 ## CI and branch protection status
@@ -111,7 +118,7 @@ Personal study and research project. Scene names, layout and visuals are technic
 
 ### 当前状态
 
-仓库处于**骨架阶段**：仅落地项目说明、工程治理文件、CI 骨架与静态站点外壳，3D 场景源码**尚未**迁入。请勿按已完成产品理解本仓库。
+仓库处于**治理与工具链阶段**：项目说明、工程治理文件、真实执行 lint / typecheck / test / build 的 CI 门禁、Pages 站点均已落地。3D 场景本身**仍在开发中**：当前构建（v14）是一个自包含单文件 HTML，只作为开发预览发布在 `site/dev/` 下。请按开发中状态理解，不要当作完成品。
 
 | 内容 | 状态 |
 | --- | --- |
@@ -123,13 +130,15 @@ Personal study and research project. Scene names, layout and visuals are technic
 | 门禁脚本 | 已落地，见 `scripts/check-changeset.sh`、`scripts/api-diff.sh`、`scripts/pr-size-check.sh` |
 | CI 工作流 | 已落地，见 [.github/workflows/change-policy.yml](.github/workflows/change-policy.yml)，在 PR 与推送到 `main` 时运行 lint / typecheck / test / build 与三个门禁脚本 |
 | 静态站点 | `site/` 下有站点外壳，由 [.github/workflows/pages.yml](.github/workflows/pages.yml) 发布到 GitHub Pages |
-| 3D 场景源码 | 未迁入 |
+| 3D 场景源码 | 开发中：v14 单文件构建已作为开发预览发布，地址 <https://wang-sunyang.github.io/jvct-new-campus-visualization/dev/>（`site/dev/index.html`） |
 | 构建配置 / 依赖清单 | 已落地：`package.json`（lint / typecheck / test / build）、`tsconfig.json`、`eslint.config.js`、`scripts/build.mjs` |
 | 分支保护 | `main` 已启用，要求 `change policy gate` 检查通过且分支为最新 |
 
 ### 站点
 
-`site/index.html` 是自包含的落地页（无外部资源）。GitHub Pages 已以 `build_type: workflow` 启用，`.github/workflows/pages.yml` 在每次推送到 `main` 时发布 `site/`：**<https://wang-sunyang.github.io/jvct-new-campus-visualization/>**。页面只陈述仓库真实包含的内容，不含 3D 演示。
+`site/index.html` 是自包含的落地页（无外部资源）。GitHub Pages 已以 `build_type: workflow` 启用，`.github/workflows/pages.yml` 在每次推送到 `main` 时发布 `site/`：**<https://wang-sunyang.github.io/jvct-new-campus-visualization/>**。落地页只陈述仓库真实包含的内容。
+
+3D 场景单独以**开发预览**形式发布（开发中，不承诺稳定）：**<https://wang-sunyang.github.io/jvct-new-campus-visualization/dev/>**（`site/dev/index.html`，由 v13/v14 线构建出的自包含单文件 HTML，含 TAA 时序抗锯齿与立面几何加密层）。开发预览路径会随每次推送覆盖，请预期其内容随时变化。
 
 ### 技术方向
 

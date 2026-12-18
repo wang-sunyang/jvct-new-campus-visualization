@@ -94,7 +94,8 @@
   </p>
 
   <nav>
-    <a class="primary" href="https://github.com/wang-sunyang/jvct-new-campus-visualization">Repository</a>
+    <a class="primary" href="./dev/">Open 3D dev preview &rarr;</a>
+    <a href="https://github.com/wang-sunyang/jvct-new-campus-visualization">Repository</a>
     <a href="https://github.com/wang-sunyang/jvct-new-campus-visualization/blob/main/docs/engineering/change-policy.md">Change policy</a>
     <a href="https://github.com/wang-sunyang/jvct-new-campus-visualization/blob/main/CONTRIBUTING.md">Contributing</a>
   </nav>
@@ -102,11 +103,13 @@
   <h2>Current status</h2>
   <div class="grid">
     <div class="tile now"><b>Governance &amp; gate scripts</b><span>Change governance contract, PR template, review prompt, three gate scripts.</span></div>
-    <div class="tile todo"><b>3D scene source</b><span>Not migrated into the repository yet. No demo build exists here.</span></div>
+    <div class="tile now"><b>3D scene (v14)</b><span>In progress. A single-file development build with TAA temporal anti-aliasing and a densified facade layer is published at <a href="./dev/">/dev/</a>. Expect it to change without notice.</span></div>
     <div class="tile now"><b>CI &amp; Pages</b><span>Gate workflow runs on every pull request; this page is published by the Pages workflow.</span></div>
   </div>
   <p class="note">
-    This page is a static shell. It contains no 3D scene and no simulated feature claims — every item above reflects what the repository actually contains.
+    This page is a static shell and every item above reflects what the repository actually contains.
+    The 3D scene itself is still under construction: the current v14 build is published separately at
+    <a href="./dev/">/dev/</a> as a development preview — no stability promise, overwritten on every push.
   </p>
 
   <h2>Design intent</h2>
@@ -121,7 +124,7 @@
   <div class="card zh">
     <span class="zhlabel">简体中文</span>
     <p>本项目对荆州理工职业学院新校区做第一视角 3D 漫游与前端可视化还原，方向为浏览器端原生 WebGL / three.js 实现，而非全景截图拼接或 WebView 套壳。目标是在移动端可用的帧率下呈现校园真实空间关系与步行体验。</p>
-    <p>仓库目前处于骨架阶段：治理文档、CI 骨架与静态站点外壳已落地，<strong>3D 场景源码尚未迁入</strong>，因此本页面不含 3D 演示，也不发布未经实现的特性说明。</p>
+    <p>仓库目前处于治理与工具链阶段：治理文档、真实运行 lint / typecheck / test / build 的 CI 门禁与 Pages 站点已落地；<strong>3D 场景仍在开发中</strong>，当前 v14 构建以单文件形式作为开发预览发布在 <a href="./dev/">/dev/</a>，不承诺稳定，随每次推送覆盖。</p>
     <p>设计取向：真实楼栋方位驱动布局、第一视角步行漫游、触摸可操作、可切换画质档位、单页前端交付。</p>
     <p>本项目为非官方项目，与荆州理工职业学院官方无关；场景名称与视觉呈现仅作技术演示，可能与实际校区存在差异。</p>
   </div>
