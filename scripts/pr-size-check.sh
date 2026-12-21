@@ -33,7 +33,7 @@ if [ -z "${STAT//[$'\n\t ']/}" ]; then
   exit 0
 fi
 
-EXCLUDE='(^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.lock|poetry\.lock|composer\.lock)$|(^|/)(dist|build|vendor|node_modules)/|\.(min\.js|min\.css|map)$|(^|/)__snapshots__/|(^|/)snapshots?/|(^|/)(migrations?|migration)/|(^|/)(fixtures?|testdata|test-data)/'
+EXCLUDE='(^|/)(package-lock[.]json|pnpm-lock[.]yaml|yarn[.]lock|Cargo[.]lock|poetry[.]lock|composer[.]lock)$|(^|/)(dist|build|vendor|node_modules)/|[.](min[.]js|min[.]css|map)$|(^|/)__snapshots__/|(^|/)snapshots?/|(^|/)(migrations?|migration)/|(^|/)(fixtures?|testdata|test-data)/'
 
 EFFECTIVE="$(printf '%s\n' "$STAT" | awk -v ex="$EXCLUDE" '
   NF >= 3 {
