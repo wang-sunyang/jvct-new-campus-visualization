@@ -81,3 +81,40 @@ come with tests in the same directory.
 
 Describe the observed behaviour, the expected behaviour, the device/browser, and how to reproduce
 it. For rendering issues on mobile, include the device model and the quality tier in use.
+
+## Gate enforcement in detail (normative source: change-policy.md §2.9)
+
+This section only states how the gates behave in practice. It adds no rules of its own: if this section and [docs/engineering/change-policy.md](docs/engineering/change-policy.md) ever disagree, the policy document wins.
+
+| Check | How it runs | Blocking? |
+| --- | --- | --- |
+| `lint`, `typecheck`, `test`, `build` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` inside the `change policy gate` job | Blocking |
+| changeset presence | `scripts/check-changeset.sh` | Blocking, except for governance-only changes (see below) |
+| semver / API diff | `scripts/api-diff.sh` | Blocking when a public entry point exists. Today it reports `skipped: no package entry point` — that is a reported gap, not a passing diff |
+| breaking-change marking | changeset front-matter bump type plus the PR body | Blocking, through the changeset check |
+| security and compliance | `npm ci` on a clean lockfile, plus dependency review as configured | Blocking |
+| data migration | not applicable: this repository has no data migration mechanism, so no script was created. An empty stub would fake a pass | Not applicable — recorded gap, not a silent skip |
+| PR size | `scripts/pr-size-check.sh` | Never blocking. Soft reminder at <= 400 effective changed lines, <= 10 files, <= 2 top-level modules. Exceeding it needs an explanation in the PR body or a split into vertical slices (§2.8) |
+
+### Changeset exemptions
+
+A change that touches only `docs/**`, `.github/**`, `scripts/**`, `README.md`, `CONTRIBUTING.md` or `site/**` is governance or presentation work and needs no changeset entry. Any other path needs either a changeset entry or `no-changeset: <reason>` in the PR body plus the maintainer label `no-changeset-approved`.
+
+Contributors cannot self-approve the `no-changeset` route, and `check-changeset.sh` cannot verify who applied a label. The label is a human confirmation, not an automated one.
+
+### When the gate is red
+
+1. Fix the cause. A red run means lint, typecheck, test or build actually failed, or a precondition the gate checks is missing.
+2. Do not change CI configuration, test expectations, gate thresholds or version numbers to turn a red run green inside the same PR.
+3. Do not push directly to `main` and do not bypass the required check. `main` requires `change policy gate` to pass and the branch to be up to date.
+
+### What this file cannot enforce
+
+A workflow file on its own does not create a gate. These are branch-protection settings on GitHub, configured outside the repository, and a maintainer must confirm them whenever repository settings change:
+
+- required status check: `change policy gate`
+- "Require branches to be up to date before merging" enabled
+- direct pushes to `main` restricted
+- administrators included in the rule, so no silent bypass
+
+Verify these before claiming the gate is in force.
