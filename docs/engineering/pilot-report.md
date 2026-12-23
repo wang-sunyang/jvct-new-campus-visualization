@@ -37,7 +37,7 @@
 | Typecheck | success | `npm run typecheck` |
 | Test | success | `npm test` |
 | Build | success | `npm run build` |
-| Changeset check | success（阻断型，本次放行） | `governance/presentation-only change (docs, .github, scripts, README, CONTRIBUTING, site); changeset not required` |
+| Changeset check | success（阻断型，本次放行） | `governance/presentation-only change (docs, .github, scripts, README, CONTRIBUTING, site); changeset not required`。**注（2026-12-24 复核）**：本次改动确属治理类，脚本的治理白名单判定路径已用离线 `CHANGED_FILES_OVERRIDE` 复核，纯 `docs/` 清单得 `exit 0` 并打印同一条 notice，判定与代码一致 |
 | Public API diff | success（当前无入口点） | `package.json declares no entry point (exports/main/module/types); no public API surface to compare.` |
 | PR size reminder | success，永不阻断 | `effective changed lines : 37 (limit 400)`、`effective changed files : 1 (limit 10)`、`modules spanned : 0 (limit 2)`、`within soft thresholds` |
 
@@ -50,9 +50,9 @@
 
 ## 5. 未验证项（不得声称完成）
 
-- 合并动作本身未在本报告中固化：合并提交 sha 以 PR 页面记录为准，本报告不复制一份可能失真的副本；是否合并由维护者决定。
+- ~~合并动作本身未在本报告中固化~~：**已回写（2026-12-24）**。PR #1 于 2026-12-21T16:24:13Z 以 squash 合并，合并提交 `0e41af588da1a8b891a49b8e4ed3d685e5d0297c`；PR #2 于 2026-12-21T16:28:13Z 合并，合并提交 `76884fba03790e16f4b9f9537126986574ce5d55`，即当前 `main` 头。两条已合并 PR 的源分支在删除前已分别打 `archive/docs-gate-notes-and-stage3-pilot`、`archive/fix-pr-size-exclude-pattern` 轻量 tag 固化 head，登记见 [branch-archive.md](./branch-archive.md)。
 - 分支保护属于 GitHub 侧人工配置。本次观察到的状态为：required check 上下文 `change policy gate`、`strict: true`（要求分支为最新）。该状态需在仓库设置变更后由维护者重新确认；写入工作流文件本身不等于门禁生效。
-- `no-changeset` 路径本次未走通验证：该路由依赖 `no-changeset-approved` 标签，而 `check-changeset.sh` 无法验证标签由谁添加，本轮未触发，故未验证。
+- `no-changeset` 路径本次未走通验证：该路由依赖 `no-changeset-approved` 标签，而 `check-changeset.sh` 无法验证标签由谁添加，本轮未触发，故未验证。**补记（2026-12-24）**：已对该脚本做离线复核——用 `CHANGED_FILES_OVERRIDE` + `PR_BODY` + `PR_LABELS` 构造四组工作清单实测：纯 `docs/` 清单 `exit 0`（治理放行）、含 `src/` 无声明 `exit 1`（缺失 changeset 阻断）、含 `src/` + `no-changeset` 但无标签 `exit 1`（未确认阻断）、含 `src/` + `no-changeset` + `no-changeset-approved` `exit 0`。三条路由的判定逻辑与第 2.6.2 节一致。仍未能验证的是「标签由谁添加」，该风险继续由 `docs/tech-debt.md` TD-3 承载；另经实测仓库根目录不存在 `.changeset/`，故 changeset 路线在本仓当前无承载目录，实际可用路径为 `no-changeset` 路由（同见 TD-3）。
 - 数据迁移检查不适用：仓库无数据迁移机制，未创建空壳脚本，属已记录缺口。
 - 管理员绕过分支保护未被测试，也未尝试；试点不覆盖该场景。
 
@@ -66,3 +66,10 @@
 
 - 变更分类与阶段推进方式：维护者确认阶段 2 剩余项改用分支 + PR 提交，并由同一个 PR 同时完成阶段 2 与阶段 3 验证。
 - 门禁说明的追加方式：维护者确认「追加门禁说明」，不覆盖 `CONTRIBUTING.md` 原有内容。
+
+## 8. 报告修订记录
+
+| 日期 | 修订内容 | 依据 |
+| --- | --- | --- |
+| 2026-12-22 | 初版，记录阶段 3 试点 PR #1 的门禁运行结果 | PR #1 |
+| 2026-12-24 | 第 5 节回写合并态（PR #1/#2 合并提交与归档 tag）；第 3 节 Changeset 行补注离线复核结论；第 5 节 `no-changeset` 项补记四组离线实测结果；新增第 8 节修订记录 | 远端 API 与脚本离线实测 |
