@@ -13,8 +13,7 @@
 | TD-5 | `scripts/api-diff.sh` 只能覆盖公开导出符号的存在性/签名差异，无法覆盖行为、配置与渲染表现类 breaking | 流程 | 存在"符号没变但行为坏了"的漏检风险，需要人工审查兜底 | P2 | 维护者 | 持续 | 已登记 |
 | TD-6 | 无访问量/错误采集端点，事故发现依赖人工（用户反馈或自查） | 监控 | 平均发现时间不可控；发布后观察只能靠手工样本 | P2 | 维护者 | 有托管统计方案后 | 待处理 |
 | TD-7 | `site/dev/index.html` 为 650KB 级单文件内联产物，未做体积回归阈值 | 架构 | 体积增长只能靠人眼看，缺少阻断信号 | P3 | 维护者 | 择机 | 待处理 |
-| TD-8 | `scripts/check-changeset.sh` 的治理白名单正则为 `^(docs/|\.github/|scripts/|README\.md$|CONTRIBUTING\.md$|site/)` 后多出一个 `|`（空分支），`grep -vE` 因此对**任意行**都判定为匹配，`NON_GOVERNANCE` 恒为 0，脚本在收集完改动文件后即打印 `governance/presentation-only change` 并 `exit 0` | 流程/门禁 | **该阻断型检查从未生效**：含 `src/` 等用户可见改动的 PR 即使不带 changeset 也会放行；`docs/engineering/pilot-report.md` 第 3 节记录的 Changeset check success 即由此短路产生，不能作为门禁验证证据 | P0 | 维护者 | 立即（修复 PR 单独提交） | 待修复 |
-| TD-9 | `scripts/pr-size-check.sh` 的仓库内文件权限为 `100644`，与同目录门禁脚本 `check-changeset.sh`、`api-diff.sh` 的 `100755` 不一致；工作流以 `bash <script>` 调用故不影响 CI，本地直接执行会 Permission denied | 流程 | 本地复核门禁时需记得加 `bash` 前缀，属可用性瑕疵 | P3 | 维护者 | 择机 | 待处理 |
+| TD-8 | `scripts/pr-size-check.sh` 的仓库内文件权限为 `100644`，与同目录门禁脚本 `check-changeset.sh`、`api-diff.sh` 的 `100755` 不一致；工作流以 `bash <script>` 调用故不影响 CI，本地直接执行会 Permission denied | 流程 | 本地复核门禁时需记得加 `bash` 前缀，属可用性瑕疵 | P3 | 维护者 | 择机 | 待处理 |
 
 ## 分级规则
 - P0：已影响线上稳定性/安全，必须立即处理
