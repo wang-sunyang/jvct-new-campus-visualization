@@ -21,9 +21,19 @@
 |---|---|---|---|---|---|
 | `docs/gate-notes-and-stage3-pilot` | `e65718dd534fb72bd488a83b70b459ef905de44e` | `archive/docs-gate-notes-and-stage3-pilot` | #1（已合并，squash `0e41af58`） | 独有文件 0（33 个 blob，与 `main` 同路径全覆盖）；2 个文件内容不同：`docs/engineering/pilot-report.md`、`scripts/pr-size-check.sh`，分支侧均为**旧版**（报告尚无第 6 节 tech-debt 说明，脚本仍是 `\.` 转义写法），`main` 侧为其后提交的单向前进；mode 差异 0 | 已删除（tag 固化） |
 | `fix/pr-size-exclude-pattern` | `57fe99efb7fac8c7755f151307c933c9d4b1264e` | `archive/fix-pr-size-exclude-pattern` | #2（已合并，squash `76884fba`） | 独有文件 0（33 个 blob）；内容差异 0；mode 差异 0——与 `main` 完全一致 | 已删除（tag 固化） |
-| `docs/branch-archive-and-status-writeback` | 由 `archive/docs-branch-archive-and-status-writeback` 固化 | `archive/docs-branch-archive-and-status-writeback` | #3（本表所在 PR） | 本 PR 只新增本文件并改动两份 `docs/` 文档，合并后即与 `main` 收敛；独有文件 0 | 合并后立即打 tag 并删除 |
+| `docs/branch-archive-and-status-writeback` | `ebaee6e35c7e5381e88eddfa7554c1fb4daf12ba` | `archive/docs-branch-archive-and-status-writeback` | #3（squash `42dac854`） | 只新增本文件并改动两份 `docs/` 文档，合并后与 `main` 收敛；独有文件 0 | 已删除（tag 固化） |
+| `docs/archive-ledger-writeback-and-mode-fix` | 由 `archive/docs-archive-ledger-writeback-and-mode-fix` 固化 | `archive/docs-archive-ledger-writeback-and-mode-fix` | #4（本行所在 PR） | 只回写本表与 `docs/tech-debt.md`，并修正 `scripts/pr-size-check.sh` 的权限位（内容未变） | 合并后立即打 tag 并删除 |
 
-说明：第三条为批次 PR 自身的源分支。它无法在自己的提交里写出自己的 head（自指），因此按约定先合并本 PR、再立即打 tag 删除，head 由 tag 固化，不再单开补录 PR。上表「删除前 head」一列对该行留空，以 tag 指向为准。
+说明：第三、第四条为批次 PR 自身的源分支。它无法在自己的提交里写出自己的 head（自指），因此按约定先合并本 PR、再立即打 tag 删除，head 由 tag 固化，不再单开补录 PR。上表「删除前 head」一列对该行留空，以 tag 指向为准。
+
+### 首批执行结果（2026-12-24）
+
+| 动作 | 结果 |
+|---|---|
+| PR #1 / #2 残留分支取证 | 33 个 blob 逐一对齐；#1 两条旧版文件差异可解释为 `main` 单向前进，#2 与 `main` 完全一致 |
+| 打 tag 并回读 | `archive/docs-gate-notes-and-stage3-pilot` → `e65718dd`、`archive/fix-pr-size-exclude-pattern` → `57fe99ef`、`archive/docs-branch-archive-and-status-writeback` → `ebaee6e3`，三条回读一致 |
+| 删除并回读 | 三条 `DELETE /git/refs/heads/*` 均返回 `204`，随后 `GET` 均返回 `404` |
+| 默认分支 | `main` 由 `76884fba` 前进到 `42dac854`（PR #3 squash），删除前后未受其他影响，`protected=true` |
 
 ## 三、归档后的预期状态（自检口径）
 
@@ -32,9 +42,9 @@
 | 检查项 | 口径 | 本批次预期 |
 |---|---|---|
 | 远端分支 | `GET /repos/{owner}/{repo}/branches` 只应剩默认分支 | 仅 `main` |
-| tag 覆盖 | 全部已合并 PR 的 `head.sha` 均能在 `archive/*` tag 的指向中找到 | 3 / 3 命中，无遗漏 |
+| tag 覆盖 | 全部已合并 PR 的 `head.sha` 均能在 `archive/*` tag 的指向中找到 | 4 / 4 命中，无遗漏 |
 | 孤儿 tag | `archive/*` 指向的 sha 应能对应某个已合并 PR 的 head | 0 个孤儿 |
-| 台账完整 | 「已合并 PR 数」=「`archive/*` tag 数」=「本表数据行数」 | 3 = 3 = 3 |
+| 台账完整 | 「已合并 PR 数」=「`archive/*` tag 数」=「本表数据行数」 | 4 = 4 = 4 |
 | 默认分支 | `main` 头在删除前后不变，`protected` 仍为 `true` | 不变、仍受保护 |
 
 核对命令（GitHub REST，只读）：
