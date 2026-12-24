@@ -26,6 +26,9 @@
 | `docs/changeset-dir-and-required-checks-todo` | 由 `archive/docs-changeset-dir-and-required-checks-todo` 固化 | `archive/docs-changeset-dir-and-required-checks-todo` | #5（本行所在 PR） | 新增 `.changeset/README.md`、回写 TD-3、新增 TD-9（required check 仅 `change policy gate`），并同步本表口径 | 合并后立即打 tag 并删除 |
 | `feat/adr-0001-three-build-chain` | `c38f154e7a4debc97e393df8269dc349fc4e3033` | `archive/feat-adr-0001-three-build-chain` | #6（squash `2ce40c7293`） | 独有文件 0（39 个 blob）；6 个文件内容不同：`docs/adr/ADR-0001-...md`、`docs/tech-debt.md`、`eslint.config.js`、`package.json`、`scripts/render-diff.mjs`、`site/dev/index.html`，分支侧均为**旧版**，`main` 侧为 #7 的单向前进（阈值校准、台账回写、开发页换为构建产物）；mode 差异 0 | 已删除（tag 固化） |
 | `feat/scene-source-migration` | `68cc2db89bb0fedfdd7981b63de1010fb0a70e53` | `archive/feat-scene-source-migration` | #7（squash `2f64a4d68f`） | 独有文件 0（53 个 blob）；内容差异 0；mode 差异 0——与 `main` 完全一致 | 已删除（tag 固化） |
+| `docs/archive-ledger-batch2` | `17649884d3f817945a064a14e626118aeb64dcf2` | `archive/docs-archive-ledger-batch2` | #8（已合并，squash `49f4ef31`） | 独有文件 0（53 个 blob）；分支侧无 `main` 未覆盖内容；内容差异 5：`.github/workflows/change-policy.yml`、`CONTRIBUTING.md`、`docs/architecture-boundaries.md`、`docs/engineering/change-policy.md`、`docs/tech-debt.md`，均为 #9 的单向前进；仅 `main` 存在 1：`scripts/check-generated.sh`（#9 新增）；mode 差异 0 | 已删除（tag 固化） |
+| `feat/generated-artifact-gate-2026-12-24` | `10feac856f48a92f186fb5dcb03b6d494737fede` | `archive/feat-generated-artifact-gate-2026-12-24` | #9（已合并，squash `3f5a4243`） | 独有文件 0（54 个 blob）；内容差异 0；mode 差异 0——tag 指向与 `main` `3f5a4243` 完全一致。改动为新增 `scripts/check-generated.sh`、门禁接入与 M-1 口径修正 | 已删除（tag 固化） |
+| `docs/archive-ledger-batch3` | 由 `archive/docs-archive-ledger-batch3` 固化 | `archive/docs-archive-ledger-batch3` | #10（本行所在 PR） | 补登 #8、#9 行与本行，第三节预期数字改为 10 = 10 = 10 | 合并后立即打 tag 并删除 |
 
 说明：第三、第四条为批次 PR 自身的源分支。它无法在自己的提交里写出自己的 head（自指），因此按约定先合并本 PR、再立即打 tag 删除，head 由 tag 固化，不再单开补录 PR。上表「删除前 head」一列对该行留空，以 tag 指向为准。
 
@@ -48,6 +51,15 @@
 | 删除并回读 | 两条 `DELETE /git/refs/heads/*` 均返回 `204`，随后 `GET` 均返回 `404` |
 | 默认分支 | `main` 前进到 `2f64a4d68f`，删除前后未受其他影响，`protected=true` |
 
+### 第三批执行结果（2026-12-24，审计整改与生成物门禁）
+
+| 动作 | 结果 |
+|---|---|
+| 取证 | #8 `docs/archive-ledger-batch2`：53 个 blob，独有 0、仅 `main` 存在 1（`scripts/check-generated.sh`）、内容差异 5（均为 #9 单向前进）、mode 0；#9 `feat/generated-artifact-gate-2026-12-24`：54 个 blob，独有 0、内容差异 0、mode 0 |
+| 打 tag 并回读 | `archive/docs-archive-ledger-batch2` → `17649884`、`archive/feat-generated-artifact-gate-2026-12-24` → `10feac85`，两条回读一致 |
+| 删除并回读 | 两条 `DELETE /git/refs/heads/*` 均返回 `204`，随后 `GET` 均返回 `404` |
+| 默认分支 | `main` 由 `49f4ef31` 前进到 `3f5a4243`（PR #9 squash），`protected=true` 未变 |
+
 ## 三、归档后的预期状态（自检口径）
 
 每批次收尾后必须同时满足：
@@ -55,9 +67,9 @@
 | 检查项 | 口径 | 本批次预期 |
 |---|---|---|
 | 远端分支 | `GET /repos/{owner}/{repo}/branches` 只应剩默认分支 | 仅 `main` |
-| tag 覆盖 | 全部已合并 PR 的 `head.sha` 均能在 `archive/*` tag 的指向中找到 | 7 / 7 命中，无遗漏 |
+| tag 覆盖 | 全部已合并 PR 的 `head.sha` 均能在 `archive/*` tag 的指向中找到 | 10 / 10 命中，无遗漏 |
 | 孤儿 tag | `archive/*` 指向的 sha 应能对应某个已合并 PR 的 head | 0 个孤儿 |
-| 台账完整 | 「已合并 PR 数」=「`archive/*` tag 数」=「本表数据行数」 | 7 = 7 = 7 |
+| 台账完整 | 「已合并 PR 数」=「`archive/*` tag 数」=「本表数据行数」 | 10 = 10 = 10 |
 | 默认分支 | `main` 头在删除前后不变，`protected` 仍为 `true` | 不变、仍受保护 |
 
 核对命令（GitHub REST，只读）：
