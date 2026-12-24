@@ -13,8 +13,9 @@
     "typecheck": "tsc --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test .build/*.test.js",
     "build": "node scripts/build.mjs",
+    "build:scene": "node scripts/build-scene.mjs",
     "render-diff": "node scripts/render-diff.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm run test && npm run build && npm run build:scene"
   },
   "dependencies": {
     "three": "0.160.0"

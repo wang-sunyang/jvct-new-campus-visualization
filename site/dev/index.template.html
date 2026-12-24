@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<title>荆州理工职业学院 · 新校区 v18 官方命名对齐版</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--dsh-text:#1b2530;--dsh-text-2:#465668;--dsh-text-3:#8290a0;--dsh-surface:rgba(255,255,255,.92);--dsh-border:rgba(27,37,48,.18);--dsh-accent:#c0392b;--dsh-mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+html,body{width:100%;height:100%}
+body{background:#0d1626}
+body{font:15px system-ui,-apple-system,sans-serif;color:var(--dsh-text);overflow:hidden;touch-action:manipulation}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#hud{position:absolute;bottom:0;left:0;right:0;padding:12px 16px;pointer-events:none;display:flex;flex-direction:column;gap:8px}
+#info{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--dsh-surface);color:var(--dsh-text);border:1px solid var(--dsh-border);border-radius:20px;padding:6px 14px;font-size:13px;pointer-events:auto}
+.pill.name{font-weight:600}
+#time-row{display:flex;gap:8px;align-items:center;pointer-events:auto}
+input[type=range]{-webkit-appearance:none;flex:1;height:6px;background:var(--dsh-border);border-radius:3px;accent-color:var(--dsh-accent)}
+input[type=range]::-webkit-slider-thumb{width:20px;height:20px;border-radius:50%;background:var(--dsh-accent)}
+#time-label{font:600 12px var(--dsh-mono);color:var(--dsh-text-2);min-width:36px;text-align:center}
+#legend{position:absolute;top:46px;right:10px;left:10px;text-align:right;pointer-events:none;font-size:10px;line-height:1.5;color:var(--dsh-text-3);opacity:.78}
+#reset{position:absolute;top:8px;right:8px;z-index:5;background:var(--dsh-surface);color:var(--dsh-text);border:1px solid var(--dsh-border);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#walkbtn{position:absolute;top:8px;left:8px;z-index:6;background:var(--dsh-surface);color:var(--dsh-text);border:1px solid var(--dsh-border);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#walkbtn.on{background:#c0392b;color:#fff;border-color:#a5321f}
+#stick{position:absolute;left:14px;bottom:96px;width:112px;height:112px;border-radius:50%;z-index:6;display:none;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.26),rgba(255,255,255,.10) 62%,rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.45);box-shadow:0 6px 22px rgba(20,30,40,.18) inset,0 2px 10px rgba(20,30,40,.14);
+  touch-action:none;-webkit-tap-highlight-color:transparent}
+#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#fff,#dfe6ec 70%);box-shadow:0 3px 10px rgba(20,30,40,.30);display:block}
+#runbtn{position:absolute;right:16px;bottom:104px;width:66px;height:66px;border-radius:50%;z-index:6;display:none;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);color:#fff;font:700 13px system-ui,sans-serif;
+  text-shadow:0 1px 3px rgba(0,0,0,.4);touch-action:none;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(2px)}
+#runbtn.on{background:rgba(192,57,43,.78);border-color:rgba(255,255,255,.7)}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;z-index:5;display:none;pointer-events:none;
+  border-radius:50%;border:1.5px solid rgba(255,255,255,.72);box-shadow:0 0 6px rgba(0,0,0,.35)}
+#cross::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:rgba(255,255,255,.9)}
+#walkhud{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:none;pointer-events:none;
+  font:600 11px var(--dsh-mono);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.55);letter-spacing:.3px}
+#vmark{position:absolute;left:9px;top:36px;z-index:7;font:800 10px var(--dsh-mono);letter-spacing:.4px;
+  color:#2f6b3a;background:rgba(255,255,255,.9);border:1px solid rgba(47,107,58,.5);border-radius:10px;
+  padding:2px 7px;pointer-events:none;box-shadow:0 1px 6px rgba(20,30,40,.14)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+#labels b{position:absolute;transform:translate(-50%,-50%);font:600 11px system-ui,-apple-system,sans-serif;
+  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.5);white-space:nowrap;letter-spacing:.3px;
+  padding:1px 5px;border-radius:6px;background:rgba(12,20,30,.24);backdrop-filter:blur(1px)}
+#boot{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,#0e1a2c,#132b3d);color:#dfe9f2;font:600 13px var(--dsh-mono);letter-spacing:.5px;transition:opacity .5s}
+#boot.gone{opacity:0;pointer-events:none}
+#boot i{width:150px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden;display:block}
+#boot i::after{content:"";display:block;width:44%;height:100%;border-radius:2px;background:#6fd3a0;animation:bp 1.05s ease-in-out infinite}
+@keyframes bp{0%{transform:translateX(-100%)}100%{transform:translateX(240%)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== v15 尺度校准 UI ===== */
+#scalebar{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:22;
+  background:rgba(10,18,12,.66);border:1px solid rgba(210,240,210,.22);border-radius:9px;
+  padding:7px 11px 6px;color:#e6f4e6;font:12px/1.15 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);pointer-events:none;min-width:96px;text-align:center}
+#scalebar .sb-t{font-weight:700;letter-spacing:.4px;color:#d8f5d8}
+#scalebar .sb-sub{font-size:10px;color:#9fc4a8;margin-top:2px}
+#scalebar .sb-bar{margin:5px auto 0;height:7px;border:1px solid #cfe9cf;border-top:0;position:relative}
+#scalebar .sb-bar i{position:absolute;left:0;top:0;height:7px;width:50%;background:#cfe9cf}
+#compass{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:22;
+  width:48px;height:48px;border-radius:50%;background:rgba(10,18,12,.6);border:1px solid rgba(210,240,210,.24);
+  display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:sans-serif}
+#compass em{position:absolute;top:2px;left:50%;transform:translateX(-50%);font:9px/1 sans-serif;color:#bcd8c2;font-style:normal}
+#compass b{display:block;width:0;height:0;border-left:5.5px solid transparent;border-right:5.5px solid transparent;
+  border-bottom:15px solid #ef6c5a;transform-origin:50% 62%;transition:transform .08s linear}
+#calibbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;max-width:min(560px,86vw);
+  background:rgba(12,22,16,.94);border:1px solid rgba(210,240,210,.28);border-radius:12px;padding:14px 16px;
+  color:#e8f4e8;font:12.5px/1.7 -apple-system,"PingFang SC",sans-serif;display:none;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#calibbox b{color:#9fe8b4}
+#calibbox table{border-collapse:collapse;margin-top:6px;width:100%}
+#calibbox td{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top;font-size:12px}
+#calibbox td:first-child{color:#9fc4a8;width:44%}
+#calibbox .cb-x{position:absolute;right:10px;top:8px;cursor:pointer;color:#cfe9cf;font-size:16px}
+</style>
+
+<style id="v11-settings-css">
+#setbtn{position:absolute;top:8px;right:96px;z-index:40;padding:7px 12px;border:1px solid rgba(27,37,48,.18);
+  border-radius:10px;background:rgba(255,255,255,.93);color:#1b2530;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:600;font-size:12px;line-height:1;
+  box-shadow:0 4px 14px rgba(13,22,38,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+#setbtn:active{transform:translateY(1px)}
+#setpanel{position:absolute;top:48px;right:8px;z-index:41;width:218px;padding:12px;border-radius:14px;
+  background:rgba(255,255,255,.97);border:1px solid rgba(27,37,48,.14);box-shadow:0 14px 34px rgba(13,22,38,.22);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:none;color:#1b2530;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:500;font-size:12px;line-height:1.5}
+#setpanel.on{display:block}
+.sp-h{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;margin-bottom:8px}
+#setclose{cursor:pointer;color:#8290a0;font-size:17px;line-height:1;padding:0 3px}
+.sp-sec{color:#8290a0;font-size:11px;letter-spacing:.04em;margin:10px 0 6px}
+.sp-q{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sp-q button{padding:9px 0;border-radius:9px;border:1px solid rgba(27,37,48,.16);background:#f6f8fb;color:#465668;
+  font-family:inherit;font-weight:600;font-size:12px;line-height:1;cursor:pointer}
+.sp-q button.on{background:#c0392b;border-color:#c0392b;color:#fff}
+.sp-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:#465668}
+.sp-act{padding:7px 10px;border-radius:8px;border:1px solid rgba(27,37,48,.16);background:#f6f8fb;color:#465668;
+  font-family:inherit;font-weight:600;font-size:11px;line-height:1;cursor:pointer;min-width:68px}
+.sp-act.on{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.sp-tip{margin-top:10px;padding-top:8px;border-top:1px solid rgba(27,37,48,.10);color:#8290a0;font-size:11px;line-height:1.55}
+@media (max-width:560px){#setbtn{right:84px;padding:6px 10px}#setpanel{width:206px;top:44px;right:6px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="labels"></div>
+<div id="hud">
+  <div id="info"><span class="pill">点击建筑查看详情</span></div>
+  <div id="time-row">
+    <span id="time-label">15:00</span>
+    <input type="range" id="time-slider" min="0" max="24" step="0.1" value="15">
+  </div>
+</div>
+<button id="reset" type="button">复位视角</button>
+<button id="setbtn" type="button">设置</button>
+<div id="setpanel">
+  <div class="sp-h">显示设置<span id="setclose">×</span></div>
+  <div class="sp-sec">画质档位</div>
+  <div class="sp-q">
+    <button type="button" data-q="0">流畅</button>
+    <button type="button" data-q="1">均衡</button>
+    <button type="button" data-q="2">高清</button>
+    <button type="button" data-q="3">极致</button>
+  </div>
+  <div class="sp-sec">尺度校准</div>
+  <div class="sp-row"><span>卫星底图叠地</span><button type="button" id="satbtn" class="sp-act">关</button></div>
+  <div class="sp-row"><span>50m 校准网格</span><button type="button" id="gridbtn" class="sp-act">关</button></div>
+  <div class="sp-row"><span>校准数据</span><button type="button" id="calibbtn" class="sp-act">查看</button></div>
+  <div class="sp-sec">显示</div>
+  <div class="sp-row"><span>全屏</span><button type="button" id="fsbtn" class="sp-act">进入全屏</button></div>
+  <div class="sp-row"><span>时间跟随系统</span><button type="button" id="sysbtn" class="sp-act on">开</button></div>
+  <div class="sp-tip" id="settip">—</div>
+</div>
+
+<button id="walkbtn" type="button">步行模式</button>
+<div id="stick"><i id="knob"></i></div>
+<button id="runbtn" type="button">跑</button>
+<div id="cross"></div>
+<div id="walkhud">步行中 · 步兵视角</div>
+<div id="scalebar"><div class="sb-t">100 m</div><div class="sb-bar"><i></i></div><div class="sb-sub">0.515 m/px 校准</div></div>
+<div id="compass"><em>N</em><b></b></div>
+<div id="calibbox"><span class="cb-x" id="calibx">×</span><b>v18 官方命名对齐版 · 卫星轮廓依据</b><table><tr><td>底图来源</td><td>高德卫星瓦片 style=6 / z18（公开影像最高层级）</td></tr><tr><td>地面分辨率</td><td>0.515 m/px（4096 px 覆盖 2111 m）</td></tr><tr><td>校园主体范围</td><td>1389 m × 689 m（x ±694.5 m，z ±344.5 m）</td></tr><tr><td>田径场外廓</td><td>93 m × 172 m，南北向；标准 400 m 跑道 96×176 m，误差 &lt;5%</td></tr><tr><td>南门坐标</td><td>GCJ-02 112.129257, 30.330578（高德 POI B0KGGZ70MG）</td></tr><tr><td>贴图对齐</td><td>1350×670 px 底图平面铺 1389×689 m，1 px ≈ 1.029 m</td></tr><tr><td>楼栋重排</td><td>逐栋轮廓由 z18 影像检测 + 人工核验得到，共 47 栋，按实测中心/尺寸/朝向落位；另有 VR 提取补充实体 1 栋（北区宿舍）不计入该清单</td></tr><tr><td>道路重排</td><td>主干道中心按影像投影与建筑走廊双重约束确定性落位，主轴贯通无穿楼</td></tr><tr><td>楼名依据</td><td>官方鸟瞰图命名 + 用户逐项校正：软件工程学院 = 数之楼、智能制造学院 = 巭之楼、西四舍 = 蘅芷楼</td></tr><tr><td>命名说明</td><td>官方图未标注的辅助建筑按方位 + 功能命名（北区教学楼 / 中心教学楼 / 西北教学楼 / 西南教学楼 / 附属用房 / 实训用房 / 文体活动中心 / 活动用房），不再使用无出处的虚构楼名</td></tr><tr><td>道路命名</td><td>理工大道（中轴）· 电大路（南）· 沙大路（西南）· 建工路（东南）· 教院路（北）· 鲁班路（西北）· 墨子路（东北）</td></tr></table></div>
+<div id="vmark">v18 · 官方命名对齐 · 学院归属 + 舍号 + 道路命名</div>
+<div id="legend"><b style="color:#2f6b3a">v18 官方命名对齐版</b> · 单指旋转 · 双指缩放 · 点击建筑 · 可步行<br><span style="color:#5c7d62;font-size:11px">建筑轮廓与道路按高德 z18 卫星 0.515 m/px 实测重排 · 左下角为实时比例尺</span></div>
+<div id="boot"><span>v18 · 官方命名对齐版已就绪</span><i></i></div>
+
+<!-- SCENE_BUNDLE -->
+</body>
+</html>
