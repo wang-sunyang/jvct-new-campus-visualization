@@ -55,6 +55,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      # site/dev/index.html 是入库的构建产物，ADR-0001 禁止手工编辑。
+      # 此前没有任何门禁比对「已提交产物」与「重新构建结果」，手工编辑可绕过评审；
+      # 该脚本以 scripts/build-scene.mjs 重建后逐字节比对，严格模式不一致即失败。
+      - name: Generated artifact consistency
+        run: CHECK_GENERATED_STRICT=1 bash scripts/check-generated.sh
+
       - name: Changeset check
         if: github.event_name == 'pull_request'
         env:

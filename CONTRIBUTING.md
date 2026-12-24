@@ -59,11 +59,12 @@ thresholds or version numbers inside a feature PR.
 
 `.github/workflows/change-policy.yml` runs the checks automatically on every pull request; its job
 is named `change policy gate` and it is a required check on `main`. The same checks are implemented
-as the three scripts in `scripts/` and can be run locally against a base ref:
+as the four gate scripts in `scripts/` and can be run locally against a base ref:
 
 ```bash
 npm ci
 npm run verify                    # lint + typecheck + test + build
+CHECK_GENERATED_STRICT=1 bash scripts/check-generated.sh   # committed site/dev/index.html must equal a fresh rebuild
 bash scripts/check-changeset.sh origin/main
 bash scripts/api-diff.sh origin/main
 bash scripts/pr-size-check.sh origin/main
@@ -89,6 +90,7 @@ This section only states how the gates behave in practice. It adds no rules of i
 | Check | How it runs | Blocking? |
 | --- | --- | --- |
 | `lint`, `typecheck`, `test`, `build` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` inside the `change policy gate` job | Blocking |
+| generated artifact consistency | `scripts/check-generated.sh` with `CHECK_GENERATED_STRICT=1` | Blocking. Rebuilds `site/dev/index.html` through `scripts/build-scene.mjs` and compares it byte-for-byte with the committed file; a hand-edited artifact fails the gate |
 | changeset presence | `scripts/check-changeset.sh` | Blocking, except for governance-only changes (see below) |
 | semver / API diff | `scripts/api-diff.sh` | Blocking when a public entry point exists. Today it reports `skipped: no package entry point` — that is a reported gap, not a passing diff |
 | breaking-change marking | changeset front-matter bump type plus the PR body | Blocking, through the changeset check |
