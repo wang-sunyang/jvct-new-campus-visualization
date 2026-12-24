@@ -249,7 +249,7 @@ PR 大小阈值是软提醒，不是硬阻断。建议阈值：有效变更 ≤ 
 1. lint；
 2. typecheck；
 3. unit/integration test；
-4. build；
+4. build，含生成物一致性：入库的构建产物必须能由仓库内脚本确定性重建，CI 以 `CHECK_GENERATED_STRICT=1 bash scripts/check-generated.sh` 重建后与已提交产物逐字节比对，不一致即阻断；不得手工编辑生成物来通过检查；
 5. changeset check：用户可见变更必须有 changeset，类型必须与第 2.6 节分类一致：patch / minor / major；no-changeset 仅用于纯内部重构，且必须由维护者确认；
 6. semver/API diff：检测到 breaking 必须标记 major 并提供迁移说明；0.x 按项目规则处理；
 7. breaking 标记检查：必须有 breaking 标签、迁移说明、回滚/前滚方案；
