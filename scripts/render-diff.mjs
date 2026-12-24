@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 // Render-diff helper for the single-file 3D scene.
 //
 // Usage:
-//   node scripts/render-diff.mjs <baseline.html> <candidate.html> [--out <dir>] [--wait <ms>]
+//   node scripts/render-diff.mjs <baseline.html> <candidate.html> [--out <dir>] [--wait <ms>] [--time <iso>]
 //
 // It loads both files in the same headless Chromium, waits until the scene reports ready
 // (`window.__v5`), screenshots the 1440x900 viewport, and then compares the two screenshots
@@ -33,8 +33,13 @@ const baseline = resolve(args[0]);
 const candidate = resolve(args[1]);
 const outDir = resolve(flag("--out", "render-diff"));
 const settleMs = Number(flag("--wait", "6000"));
+// 场景初始时刻默认跟随系统时钟，两次加载相差数秒就会让太阳位置/强度与阴影偏移，
+// 造成与代码无关的像素差异；对比时统一冻结浏览器时钟（--time 可覆盖 ISO 时刻）。
+const fixedTime = flag("--time", "2026-06-21T15:00:00+08:00");
 // Tolerance: identical renders of the same scene jitter slightly (AA, dithering, GPU paths).
-const MAX_DIFF_RATIO = 0.01; // 1% of pixels
+// 本机 swiftshader 软光栅下"同一文件自比"实测噪声地板已约 1.3%（基线自比 visibleRatio≈0.0128），
+// 因此上限取 3%（约 2.3 倍噪声地板）；超过即视为真实画面差异。
+const MAX_DIFF_RATIO = 0.03; // 3% of pixels
 const MAX_CHANNEL_DELTA = 24; // per-channel difference counted as "visible"
 
 await mkdir(outDir, { recursive: true });
@@ -55,6 +60,24 @@ const shots = {};
 
 for (const [key, file] of [["baseline", baseline], ["candidate", candidate]]) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  if (fixedTime) {
+    const fixedMs = Date.parse(fixedTime);
+    if (Number.isFinite(fixedMs)) {
+      await context.addInitScript((ms) => {
+        const RealDate = Date;
+        class FrozenDate extends RealDate {
+          constructor(...args) {
+            if (args.length === 0) super(ms);
+            else super(...args);
+          }
+          static now() {
+            return ms;
+          }
+        }
+        window.Date = FrozenDate;
+      }, fixedMs);
+    }
+  }
   const page = await context.newPage();
   const pageErrors = [];
   const consoleErrors = [];
@@ -66,6 +89,7 @@ for (const [key, file] of [["baseline", baseline], ["candidate", candidate]]) {
   await page.goto(pathToFileURL(file).href);
   await page.waitForFunction(() => Boolean(window.__v5), null, { timeout: 30_000 }).catch(() => {});
   await page.waitForTimeout(settleMs);
+
 
   const probe = await page.evaluate(() => {
     const canvas = document.querySelector("canvas");
@@ -134,6 +158,7 @@ const report = {
   candidate,
   viewport: [1440, 900],
   settleMs,
+  fixedTime,
   tolerance: { maxDiffRatio: MAX_DIFF_RATIO, maxChannelDelta: MAX_CHANNEL_DELTA },
   ...diff,
   verdict: diff.sizeMismatch ? "FAIL" : diff.visibleRatio <= MAX_DIFF_RATIO ? "PASS" : "FAIL",
